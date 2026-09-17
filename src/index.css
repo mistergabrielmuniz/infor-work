@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* Estilos Globais e do Corpo */
+@layer base {
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f7fb;
+    color: #172033;
+  }
+}
+
+/* Utilitários Customizados */
+@utility navbar-brand-img {
+  height: 58px;
+  width: auto;
+  object-fit: contain;
+}
+
+@utility banner-carousel {
+  width: 100%;
+  background-color: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+
+  & .carousel-item img {
+    width: 100%;
+    aspect-ratio: 1584 / 672;
+    object-fit: contain;
+    display: block;
+
+    @media (max-width: 991px) {
+      max-height: 260px;
+    }
+  }
+
+  & .carousel-control-prev-icon,
+  & .carousel-control-next-icon {
+    filter: drop-shadow(0px 2px 6px rgba(0, 0, 0, 0.7));
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+
+  & .carousel-indicators [data-bs-target] {
+    height: 8px;
+    border-radius: 4px;
+    margin: 0 4px;
+    background-color: #0d6efd;
+    opacity: 0.6;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  & .carousel-indicators .active {
+    opacity: 1;
+    width: 30px;
+  }
+}
+
+@utility vaga-card {
+  transition: all 0.3s ease;
+  border: 0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+
+  &:hover {
+    transform: translateY(-4px);
+  }
+}
+
+@utility page-logo {
+  max-width: 360px;
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto 30px;
+  border-radius: 16px;
+}
+
+@utility search-header {
+  flex: 1;
+  max-width: 420px;
+  margin: 0 25px;
+
+  & .input-group {
+    width: 100%;
+  }
+
+  & .form-control {
+    height: 42px;
+    border-left: none;
+
+    &:focus {
+      border-color: #dee2e6;
+      box-shadow: none;
+    }
+  }
+
+  & .input-group-text {
+    border-right: none;
+    color: #0d6efd;
+  }
+
+  & .btn {
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+
+  @media (max-width: 991px) {
+    order: 3;
+    flex-basis: 100%;
+    max-width: 100%;
+    margin: 15px 0 0;
+  }
+}
+
+@utility header-buttons {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+
+  @media (max-width: 991px) {
+    margin-left: auto;
+  }
+}
+
+@utility site-footer {
+  background-color: #111827;
+  color: #ffffff;
+  padding: 20px 0;
+  margin-top: 50px;
+}
