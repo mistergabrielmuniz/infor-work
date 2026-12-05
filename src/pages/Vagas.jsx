@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import vagasData from '../vagas.json';
+import { supabase } from '../supabaseClient';
 
 export default function Vagas() {
-  const [vagas] = useState(vagasData);
+  const [vagas, setVagas] = useState(vagasData);
+  const [carregando, setCarregando] = useState(true);
   const [vagaSelecionada, setVagaSelecionada] = useState(null);
   const [candidaturaEnviada, setCandidaturaEnviada] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [erroEnvio, setErroEnvio] = useState('');
 
   // Estado do formulário de candidatura
   const [formData, setFormData] = useState({
@@ -16,17 +20,64 @@ export default function Vagas() {
     curriculoLink: ''
   });
 
+  useEffect(() => {
+    async function carregarVagas() {
+      try {
+        const { data, error } = await supabase
+          .from('vagas')
+          .select('*')
+          .order('id', { ascending: true });
+
+        if (!error && data && data.length > 0) {
+          setVagas(data);
+        }
+      } catch (err) {
+        console.error('Erro ao buscar vagas no Supabase:', err);
+      } finally {
+        setCarregando(false);
+      }
+    }
+
+    carregarVagas();
+  }, []);
+
   const handleOpenModal = (vaga) => {
     setVagaSelecionada(vaga);
     setCandidaturaEnviada(false);
+    setErroEnvio('');
   };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!vagaSelecionada) return;
+
+    setEnviando(true);
+    setErroEnvio('');
+
+    const { error } = await supabase.from('candidaturas').insert([
+      {
+        vaga_id: vagaSelecionada.id,
+        nome: formData.nome,
+        email: formData.email,
+        telefone: formData.telefone,
+        escolaridade: formData.escolaridade,
+        experiencia: formData.experiencia,
+        curriculo_link: formData.curriculoLink
+      }
+    ]);
+
+    setEnviando(false);
+
+    if (error) {
+      console.error('Erro ao salvar candidatura:', error);
+      setErroEnvio('Não foi possível enviar sua candidatura. Tente novamente.');
+      return;
+    }
+
     setCandidaturaEnviada(true);
     // Limpa os campos
     setFormData({
@@ -43,46 +94,54 @@ export default function Vagas() {
     <div className="container my-5">
       <h2 className="mb-4">Todas as Vagas Disponíveis</h2>
 
-      <div className="row g-4">
-        {vagas.map((vaga) => (
-          <div key={vaga.id} className="col-lg-6">
-            <div className="card h-100 shadow-sm border-0">
-              <div className="card-body d-flex flex-column">
-                <div className="d-flex justify-content-between align-items-start mb-2">
-                  <h4 className="card-title text-primary fw-bold m-0">{vaga.titulo}</h4>
-                  <span className={`badge ${vaga.badgeColor}`}>{vaga.compatibilidade}</span>
+      {carregando ? (
+        <p className="text-muted">Carregando vagas...</p>
+      ) : (
+        <div className="row g-4">
+          {vagas.map((vaga) => (
+            <div key={vaga.id} className="col-lg-6">
+              <div className="card h-100 shadow-sm border-0">
+                <div className="card-body d-flex flex-column">
+                  <div className="d-flex justify-content-between align-items-start mb-2">
+                    <h4 className="card-title text-primary fw-bold m-0">{vaga.titulo}</h4>
+                    <span className={`badge ${vaga.badgeColor || vaga.badge_color || 'bg-success'}`}>
+                      {vaga.compatibilidade}
+                    </span>
+                  </div>
+
+                  <h6 className="text-muted mb-3">
+                    {vaga.empresa} • <strong className="text-success">{vaga.preco}</strong>
+                  </h6>
+
+                  <ul className="list-group list-group-flush mb-3 flex-grow-1">
+                    <li className="list-group-item ps-0">
+                      <strong>📍 Local:</strong> {vaga.local}
+                    </li>
+                    <li className="list-group-item ps-0">
+                      <strong>💼 Modalidade:</strong> {vaga.modalidade}
+                    </li>
+                    <li className="list-group-item ps-0">
+                      <strong>📋 Requisitos:</strong> {vaga.requisitos}
+                    </li>
+                    <li className="list-group-item ps-0">
+                      <strong>🎁 Benefícios:</strong> {vaga.beneficios}
+                    </li>
+                  </ul>
+
+                  <button
+                    className="btn btn-primary w-100 mt-auto"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalCandidatura"
+                    onClick={() => handleOpenModal(vaga)}
+                  >
+                    Candidatar-se a esta vaga
+                  </button>
                 </div>
-                
-                <h6 className="text-muted mb-3">{vaga.empresa} • <strong className="text-success">{vaga.preco}</strong></h6>
-
-                <ul className="list-group list-group-flush mb-3 flex-grow-1">
-                  <li className="list-group-item ps-0">
-                    <strong>📍 Local:</strong> {vaga.local}
-                  </li>
-                  <li className="list-group-item ps-0">
-                    <strong>💼 Modalidade:</strong> {vaga.modalidade}
-                  </li>
-                  <li className="list-group-item ps-0">
-                    <strong>📋 Requisitos:</strong> {vaga.requisitos}
-                  </li>
-                  <li className="list-group-item ps-0">
-                    <strong>🎁 Benefícios:</strong> {vaga.beneficios}
-                  </li>
-                </ul>
-
-                <button
-                  className="btn btn-primary w-100 mt-auto"
-                  data-bs-toggle="modal"
-                  data-bs-target="#modalCandidatura"
-                  onClick={() => handleOpenModal(vaga)}
-                >
-                  Candidatar-se a esta vaga
-                </button>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Modal do Formulário de Candidatura */}
       <div className="modal fade" id="modalCandidatura" tabIndex="-1" aria-hidden="true">
@@ -104,6 +163,12 @@ export default function Vagas() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit}>
+                  {erroEnvio && (
+                    <div className="alert alert-danger" role="alert">
+                      {erroEnvio}
+                    </div>
+                  )}
+
                   <div className="row g-3">
                     <div className="col-md-6">
                       <label className="form-label fw-bold">Nome Completo *</label>
@@ -189,8 +254,8 @@ export default function Vagas() {
                     <button type="button" className="btn btn-secondary me-2" data-bs-dismiss="modal">
                       Cancelar
                     </button>
-                    <button type="submit" className="btn btn-success">
-                      Enviar Candidatura
+                    <button type="submit" className="btn btn-success" disabled={enviando}>
+                      {enviando ? 'Enviando...' : 'Enviar Candidatura'}
                     </button>
                   </div>
                 </form>
