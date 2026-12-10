@@ -1,19 +1,42 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { supabase } from '../supabaseClient';
 
 export default function Candidato() {
   // 'login', 'register' ou 'forgot'
   const [screen, setScreen] = useState('login');
 
+  // Usuário logado e dados do painel
+  const [candidatoLogado, setCandidatoLogado] = useState(null);
+  const [ofertasRecebidas, setOfertasRecebidas] = useState([]);
+  const [minhasCandidaturas, setMinhasCandidaturas] = useState([]);
+  const [carregandoPainel, setCarregandoPainel] = useState(false);
+
+  // Estados do perfil do usuário
+  const [perfilForm, setPerfilForm] = useState({
+    nome: '',
+    telefone: '',
+    cidade: '',
+    escolaridade: 'Ensino Médio Completo',
+    cargo_desejado: '',
+    experiencia: '',
+    curriculo_link: ''
+  });
+  const [salvandoPerfil, setSalvandoPerfil] = useState(false);
+  const [avisoPerfil, setAvisoPerfil] = useState('');
+
   // Estados do Login
   const [loginEmail, setLoginEmail] = useState('');
   const [loginSenha, setLoginSenha] = useState('');
+  const [enviandoLogin, setEnviandoLogin] = useState(false);
 
   // Estados do Cadastro
+  const [nomeCadastro, setNomeCadastro] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [cpf, setCpf] = useState('');
   const [idioma, setIdioma] = useState('Português (Brasil)');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [enviandoCadastro, setEnviandoCadastro] = useState(false);
 
   // Estados da Recuperação de Senha
   const [forgotCpf, setForgotCpf] = useState('');
@@ -22,7 +45,6 @@ export default function Candidato() {
   // Ocultar/Exibir senha
   const [showPassword, setShowPassword] = useState(false);
 
-  // Máscaras de CPF
   const applyCpfMask = (value) => {
     let raw = value.replace(/\D/g, '');
     if (raw.length > 11) raw = raw.slice(0, 11);
@@ -32,44 +54,165 @@ export default function Candidato() {
       .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
   };
 
-  // Envio do Login
-  const handleLoginSubmit = async (e) => {
-    e.preventDefault();
-    alert('Tentando realizar login com: ' + loginEmail);
-  };
+  async function carregarDadosCandidato(usuario) {
+    if (!usuario) return;
+    setCarregandoPainel(true);
 
-  // Envio do Cadastro ao Backend MySQL
-  const handleRegisterSubmit = async (e) => {
-  e.preventDefault();
-
-  if (!acceptedTerms) {
-    alert('Você precisa aceitar os termos de uso para se cadastrar.');
-    return;
-  }
-
-  try {
-    const response = await fetch('http://localhost:3001/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, senha, cpf, idioma })
+    setPerfilForm({
+      nome: usuario.nome || '',
+      telefone: usuario.telefone || '',
+      cidade: usuario.cidade || '',
+      escolaridade: usuario.escolaridade || 'Ensino Médio Completo',
+      cargo_desejado: usuario.cargo_desejado || '',
+      experiencia: usuario.experiencia || '',
+      curriculo_link: usuario.curriculo_link || ''
     });
 
-    const data = await response.json();
+    const { data: ofertasData } = await supabase
+      .from('ofertas_empresas')
+      .select('*')
+      .eq('candidato_id', usuario.id)
+      .order('id', { ascending: false });
 
-    if (response.ok) {
-      alert('Conta criada com sucesso no banco de dados!');
-      setScreen('login');
-    } else {
-      // Exibe o erro exato enviado pelo MySQL ou Node
-      alert(data.error || 'Erro ao criar conta.');
-    }
-  } catch (err) {
-    console.error('Erro na requisição:', err);
-    alert('Não foi possível conectar ao servidor backend (porta 3001).');
+    setOfertasRecebidas(ofertasData || []);
+
+    const { data: candData } = await supabase
+      .from('candidaturas')
+      .select('*')
+      .eq('email', usuario.email)
+      .order('id', { ascending: false });
+
+    setMinhasCandidaturas(candData || []);
+    setCarregandoPainel(false);
   }
-};
 
-  // Envio da Recuperação de Senha
+  useEffect(() => {
+    const salvo = localStorage.getItem('candidatoLogado');
+    if (salvo) {
+      try {
+        const parsed = JSON.parse(salvo);
+        setCandidatoLogado(parsed);
+        carregarDadosCandidato(parsed);
+      } catch {
+        setCandidatoLogado(null);
+      }
+    }
+  }, []);
+
+  const handleLoginSubmit = async (e) => {
+    e.preventDefault();
+    setEnviandoLogin(true);
+
+    const { data, error } = await supabase
+      .from('candidatos')
+      .select('*')
+      .eq('email', loginEmail.trim())
+      .eq('senha', loginSenha)
+      .maybeSingle();
+
+    setEnviandoLogin(false);
+
+    if (error || !data) {
+      alert('E-mail ou senha inválidos. Verifique seus dados ou crie uma conta.');
+      return;
+    }
+
+    localStorage.setItem('candidatoLogado', JSON.stringify(data));
+    setCandidatoLogado(data);
+    carregarDadosCandidato(data);
+  };
+
+  const handleRegisterSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!acceptedTerms) {
+      alert('Você precisa aceitar os termos de uso para se cadastrar.');
+      return;
+    }
+
+    setEnviandoCadastro(true);
+
+    const nomeFinal =
+      nomeCadastro.trim() || email.split('@')[0] || 'Candidato';
+
+    const { data, error } = await supabase
+      .from('candidatos')
+      .insert([
+        {
+          nome: nomeFinal,
+          email: email.trim(),
+          senha,
+          escolaridade: 'Ensino Médio Completo',
+          experiencia: `CPF: ${cpf} • Idioma: ${idioma}`
+        }
+      ])
+      .select()
+      .single();
+
+    setEnviandoCadastro(false);
+
+    if (error) {
+      console.error('Erro ao criar conta:', error);
+      alert(
+        error.code === '23505'
+          ? 'Este e-mail já está cadastrado. Faça login.'
+          : 'Erro ao criar conta no banco de dados.'
+      );
+      return;
+    }
+
+    alert('Conta criada com sucesso no banco de dados!');
+    localStorage.setItem('candidatoLogado', JSON.stringify(data));
+    setCandidatoLogado(data);
+    carregarDadosCandidato(data);
+  };
+
+  const handleSalvarPerfil = async (e) => {
+    e.preventDefault();
+    if (!candidatoLogado) return;
+
+    setSalvandoPerfil(true);
+    setAvisoPerfil('');
+
+    const { data, error } = await supabase
+      .from('candidatos')
+      .update(perfilForm)
+      .eq('id', candidatoLogado.id)
+      .select()
+      .single();
+
+    setSalvandoPerfil(false);
+
+    if (error) {
+      console.error('Erro ao atualizar perfil:', error);
+      setAvisoPerfil('Erro ao salvar alterações do perfil.');
+      return;
+    }
+
+    localStorage.setItem('candidatoLogado', JSON.stringify(data));
+    setCandidatoLogado(data);
+    setAvisoPerfil('Perfil atualizado com sucesso!');
+  };
+
+  const handleResponderOferta = async (ofertaId, novoStatus) => {
+    const { error } = await supabase
+      .from('ofertas_empresas')
+      .update({ status: novoStatus })
+      .eq('id', ofertaId);
+
+    if (!error && candidatoLogado) {
+      carregarDadosCandidato(candidatoLogado);
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('candidatoLogado');
+    setCandidatoLogado(null);
+    setOfertasRecebidas([]);
+    setMinhasCandidaturas([]);
+    setScreen('login');
+  };
+
   const handleForgotSubmit = (e) => {
     e.preventDefault();
     if (!forgotCpf && !forgotEmail) {
@@ -79,6 +222,216 @@ export default function Candidato() {
     alert('Instruções enviadas para o seu e-mail cadastrado!');
     setScreen('login');
   };
+
+  // PAINEL DO CANDIDATO QUANDO ESTÁ LOGADO
+  if (candidatoLogado) {
+    return (
+      <div className="container my-5">
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+          <div>
+            <h2 className="m-0">Olá, {candidatoLogado.nome}</h2>
+            <p className="text-muted m-0">{candidatoLogado.email}</p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-outline-danger"
+            onClick={handleLogout}
+          >
+            Sair da conta
+          </button>
+        </div>
+
+        {/* Ofertas Recebidas das Empresas */}
+        <div className="card shadow-sm border-0 mb-4">
+          <div className="card-body">
+            <h5 className="card-title mb-3">
+              Ofertas Recebidas das Empresas ({ofertasRecebidas.length})
+            </h5>
+
+            {carregandoPainel ? (
+              <p className="text-muted">Carregando ofertas...</p>
+            ) : ofertasRecebidas.length === 0 ? (
+              <p className="text-muted mb-0">
+                Você ainda não recebeu nenhuma oferta direta de empresa. Mantenha seu perfil preenchido!
+              </p>
+            ) : (
+              <div className="row g-3">
+                {ofertasRecebidas.map((oferta) => (
+                  <div className="col-md-6" key={oferta.id}>
+                    <div className="border rounded p-3 h-100 d-flex flex-column justify-content-between">
+                      <div>
+                        <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                          <h6 className="fw-bold text-primary m-0">
+                            {oferta.titulo_oferta}
+                          </h6>
+                          <span className="badge bg-info text-dark">
+                            {oferta.status || 'Pendente'}
+                          </span>
+                        </div>
+                        {oferta.salario_proposto && (
+                          <p className="text-success fw-bold mb-2">
+                            Salário proposto: {oferta.salario_proposto}
+                          </p>
+                        )}
+                        <p className="text-muted mb-3">{oferta.mensagem}</p>
+                      </div>
+
+                      <div className="d-flex gap-2">
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-success"
+                          onClick={() => handleResponderOferta(oferta.id, 'Aceita')}
+                        >
+                          Aceitar Oferta
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-secondary"
+                          onClick={() => handleResponderOferta(oferta.id, 'Recusada')}
+                        >
+                          Recusar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Meu Perfil Profissional */}
+        <div className="card shadow-sm border-0 mb-4">
+          <div className="card-body">
+            <h5 className="card-title mb-3">Meu Perfil Profissional</h5>
+            {avisoPerfil && (
+              <div className="alert alert-success">{avisoPerfil}</div>
+            )}
+            <form onSubmit={handleSalvarPerfil}>
+              <div className="row g-3">
+                <div className="col-md-6">
+                  <label className="form-label fw-bold">Nome Completo</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={perfilForm.nome}
+                    onChange={(e) =>
+                      setPerfilForm({ ...perfilForm, nome: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+                <div className="col-md-6">
+                  <label className="form-label fw-bold">Cargo Desejado</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Ex: Auxiliar Administrativo, Vendedor"
+                    value={perfilForm.cargo_desejado}
+                    onChange={(e) =>
+                      setPerfilForm({ ...perfilForm, cargo_desejado: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label className="form-label fw-bold">Telefone / WhatsApp</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={perfilForm.telefone}
+                    onChange={(e) =>
+                      setPerfilForm({ ...perfilForm, telefone: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label className="form-label fw-bold">Cidade / UF</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Ex: São Luís - MA"
+                    value={perfilForm.cidade}
+                    onChange={(e) =>
+                      setPerfilForm({ ...perfilForm, cidade: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label className="form-label fw-bold">Escolaridade</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={perfilForm.escolaridade}
+                    onChange={(e) =>
+                      setPerfilForm({ ...perfilForm, escolaridade: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="col-12">
+                  <label className="form-label fw-bold">Resumo Profissional</label>
+                  <textarea
+                    className="form-control"
+                    rows="2"
+                    value={perfilForm.experiencia}
+                    onChange={(e) =>
+                      setPerfilForm({ ...perfilForm, experiencia: e.target.value })
+                    }
+                  ></textarea>
+                </div>
+                <div className="col-12">
+                  <label className="form-label fw-bold">Link do Currículo / Portfólio</label>
+                  <input
+                    type="url"
+                    className="form-control"
+                    placeholder="https://..."
+                    value={perfilForm.curriculo_link}
+                    onChange={(e) =>
+                      setPerfilForm({ ...perfilForm, curriculo_link: e.target.value })
+                    }
+                  />
+                </div>
+              </div>
+              <div className="mt-3 text-end">
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={salvandoPerfil}
+                >
+                  {salvandoPerfil ? 'Salvando...' : 'Salvar Perfil'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        {/* Minhas Candidaturas */}
+        <div className="card shadow-sm border-0">
+          <div className="card-body">
+            <h5 className="card-title mb-3">
+              Minhas Candidaturas Enviadas ({minhasCandidaturas.length})
+            </h5>
+            {minhasCandidaturas.length === 0 ? (
+              <p className="text-muted mb-0">
+                Nenhuma candidatura registrada para este e-mail ainda.
+              </p>
+            ) : (
+              <ul className="list-group list-group-flush">
+                {minhasCandidaturas.map((c) => (
+                  <li
+                    key={c.id}
+                    className="list-group-item d-flex justify-content-between align-items-center"
+                  >
+                    <span>Vaga #{c.vaga_id} — {c.escolaridade || 'Candidatura'}</span>
+                    <span className="badge bg-success">{c.status || 'Enviada'}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center bg-slate-50 p-5 font-sans">
@@ -100,7 +453,6 @@ export default function Candidato() {
             </div>
 
             <form onSubmit={handleForgotSubmit} className="flex flex-col gap-4">
-              {/* Documento CPF */}
               <div className="flex items-center gap-4">
                 <label className="w-32 text-xs text-slate-600 text-right">
                   Documento (CPF)
@@ -125,14 +477,12 @@ export default function Candidato() {
                 </button>
               </div>
 
-              {/* Separador OU */}
               <div className="flex items-center gap-3 my-1">
                 <div className="flex-1 h-px bg-slate-200" />
                 <span className="text-xs text-slate-400 font-medium">OU</span>
                 <div className="flex-1 h-px bg-slate-200" />
               </div>
 
-              {/* E-mail */}
               <div className="flex items-center gap-4">
                 <label className="w-32 text-xs text-slate-600 text-right">
                   E-mail
@@ -176,6 +526,18 @@ export default function Candidato() {
             </div>
 
             <form onSubmit={handleRegisterSubmit} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-slate-700">Nome Completo</label>
+                <input
+                  type="text"
+                  value={nomeCadastro}
+                  onChange={(e) => setNomeCadastro(e.target.value)}
+                  placeholder="Seu nome completo"
+                  required
+                  className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-semibold text-slate-700">E-mail</label>
                 <input
@@ -254,9 +616,10 @@ export default function Candidato() {
 
               <button
                 type="submit"
+                disabled={enviandoCadastro}
                 className="w-full bg-[#475569] hover:bg-[#334155] text-white font-medium py-2.5 rounded-md text-sm mt-2 transition cursor-pointer"
               >
-                Criar conta
+                {enviandoCadastro ? 'Criando conta...' : 'Criar conta'}
               </button>
 
               <div className="flex items-center gap-3 my-1">
@@ -338,9 +701,10 @@ export default function Candidato() {
 
               <button
                 type="submit"
+                disabled={enviandoLogin}
                 className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg text-sm mt-2 transition cursor-pointer"
               >
-                Entrar no Sistema
+                {enviandoLogin ? 'Entrando...' : 'Entrar no Sistema'}
               </button>
 
               <div className="flex items-center gap-3 my-2">

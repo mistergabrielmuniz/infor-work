@@ -1,11 +1,42 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Vagas from './pages/Vagas';
 import Candidato from './pages/Candidato';
 import Empresa from './pages/Empresa';
 import Sobre from './pages/Sobre';
 import PerfilEmpresa from './pages/PerfilEmpresa';
+
+function BarraPesquisa() {
+  const navigate = useNavigate();
+  const [termoBusca, setTermoBusca] = useState('');
+
+  const handlePesquisar = (e) => {
+    e.preventDefault();
+    const query = termoBusca.trim();
+    navigate(query ? `/vagas?q=${encodeURIComponent(query)}` : '/vagas');
+  };
+
+  return (
+    <form className="search-header" onSubmit={handlePesquisar}>
+      <div className="input-group">
+        <span className="input-group-text bg-white">
+          <i className="bi bi-search"></i>
+        </span>
+        <input
+          type="text"
+          className="form-control"
+          placeholder="Buscar cargo..."
+          value={termoBusca}
+          onChange={(e) => setTermoBusca(e.target.value)}
+        />
+        <button type="submit" className="btn btn-primary">
+          Pesquisar
+        </button>
+      </div>
+    </form>
+  );
+}
 
 function App() {
   return (
@@ -26,15 +57,7 @@ function App() {
             </Link>
 
             {/* Barra de pesquisa */}
-            <div className="search-header">
-              <div className="input-group">
-                <span className="input-group-text bg-white">
-                  <i className="bi bi-search"></i>
-                </span>
-                <input type="text" className="form-control" placeholder="Buscar cargo..." />
-                <button className="btn btn-primary">Pesquisar</button>
-              </div>
-            </div>
+            <BarraPesquisa />
 
             {/* Botões do Topo (Sem o botão Perfil) */}
             <div className="header-buttons d-flex align-items-center">

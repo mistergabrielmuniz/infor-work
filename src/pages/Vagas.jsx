@@ -1,14 +1,21 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import vagasData from '../vagas.json';
 import { supabase } from '../supabaseClient';
 
 export default function Vagas() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [vagas, setVagas] = useState(vagasData);
   const [carregando, setCarregando] = useState(true);
   const [vagaSelecionada, setVagaSelecionada] = useState(null);
   const [candidaturaEnviada, setCandidaturaEnviada] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erroEnvio, setErroEnvio] = useState('');
+
+  // Estados dos filtros de pesquisa
+  const [busca, setBusca] = useState(searchParams.get('q') || '');
+  const [filtroLocal, setFiltroLocal] = useState('');
+  const [filtroModalidade, setFiltroModalidade] = useState('');
 
   // Estado do formulário de candidatura
   const [formData, setFormData] = useState({
@@ -20,13 +27,20 @@ export default function Vagas() {
     curriculoLink: ''
   });
 
+  // Sincroniza o filtro quando o usuário pesquisa pela barra superior (App.jsx)
+  useEffect(() => {
+    const q = searchParams.get('q') || '';
+    setBusca(q);
+  }, [searchParams]);
+
+  // Busca vagas no Supabase (mais recentes primeiro)
   useEffect(() => {
     async function carregarVagas() {
       try {
         const { data, error } = await supabase
           .from('vagas')
           .select('*')
-          .order('id', { ascending: true });
+          .order('id', { ascending: false });
 
         if (!error && data && data.length > 0) {
           setVagas(data);
@@ -41,10 +55,57 @@ export default function Vagas() {
     carregarVagas();
   }, []);
 
+  // Filtragem combinada (texto + local + modalidade)
+  const vagasFiltradas = vagas.filter((vaga) => {
+    const termo = busca.toLowerCase().trim();
+    const bateTexto =
+      !termo ||
+      (vaga.titulo || '').toLowerCase().includes(termo) ||
+      (vaga.empresa || '').toLowerCase().includes(termo) ||
+      (vaga.requisitos || '').toLowerCase().includes(termo) ||
+      (vaga.local || '').toLowerCase().includes(termo);
+
+    const localTermo = filtroLocal.toLowerCase().trim();
+    const bateLocal =
+      !localTermo ||
+      (vaga.local || '').toLowerCase().includes(localTermo);
+
+    const bateModalidade =
+      !filtroModalidade ||
+      (vaga.modalidade || '').toLowerCase().includes(filtroModalidade.toLowerCase());
+
+    return bateTexto && bateLocal && bateModalidade;
+  });
+
+  const limparFiltros = () => {
+    setBusca('');
+    setFiltroLocal('');
+    setFiltroModalidade('');
+    setSearchParams({});
+  };
+
   const handleOpenModal = (vaga) => {
     setVagaSelecionada(vaga);
     setCandidaturaEnviada(false);
     setErroEnvio('');
+
+    // Se o candidato estiver logado, já preenche os dados dele automaticamente
+    const salvo = localStorage.getItem('candidatoLogado');
+    if (salvo) {
+      try {
+        const cand = JSON.parse(salvo);
+        setFormData({
+          nome: cand.nome || '',
+          email: cand.email || '',
+          telefone: cand.telefone || '',
+          experiencia: cand.experiencia || '',
+          escolaridade: cand.escolaridade || 'Ensino Médio Completo',
+          curriculoLink: cand.curriculo_link || ''
+        });
+      } catch {
+        // Ignora erro de parse e mantém campos vazios
+      }
+    }
   };
 
   const handleChange = (e) => {
@@ -58,15 +119,27 @@ export default function Vagas() {
     setEnviando(true);
     setErroEnvio('');
 
+    let candidatoId = null;
+    const salvo = localStorage.getItem('candidatoLogado');
+    if (salvo) {
+      try {
+        candidatoId = JSON.parse(salvo)?.id || null;
+      } catch {
+        candidatoId = null;
+      }
+    }
+
     const { error } = await supabase.from('candidaturas').insert([
       {
         vaga_id: vagaSelecionada.id,
+        candidato_id: candidatoId,
         nome: formData.nome,
         email: formData.email,
         telefone: formData.telefone,
         escolaridade: formData.escolaridade,
         experiencia: formData.experiencia,
-        curriculo_link: formData.curriculoLink
+        curriculo_link: formData.curriculoLink,
+        status: 'Enviada'
       }
     ]);
 
@@ -79,7 +152,6 @@ export default function Vagas() {
     }
 
     setCandidaturaEnviada(true);
-    // Limpa os campos
     setFormData({
       nome: '',
       email: '',
@@ -92,13 +164,80 @@ export default function Vagas() {
 
   return (
     <div className="container my-5">
-      <h2 className="mb-4">Todas as Vagas Disponíveis</h2>
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <h2 className="m-0">Todas as Vagas Disponíveis</h2>
+        <span className="text-muted">
+          {vagasFiltradas.length} {vagasFiltradas.length === 1 ? 'vaga encontrada' : 'vagas encontradas'}
+        </span>
+      </div>
+
+      {/* Painel de Filtros de Pesquisa */}
+      <div className="card shadow-sm border-0 p-3 mb-4 bg-light">
+        <div className="row g-2 align-items-end">
+          <div className="col-md-5">
+            <label className="form-label fw-bold small mb-1">Cargo, Empresa ou Palavra-chave</label>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Ex: Auxiliar, Vendedor, Técnico..."
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+            />
+          </div>
+
+          <div className="col-md-3">
+            <label className="form-label fw-bold small mb-1">Cidade / Local</label>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Ex: São Luís, Imperatriz..."
+              value={filtroLocal}
+              onChange={(e) => setFiltroLocal(e.target.value)}
+            />
+          </div>
+
+          <div className="col-md-2">
+            <label className="form-label fw-bold small mb-1">Modalidade</label>
+            <select
+              className="form-select"
+              value={filtroModalidade}
+              onChange={(e) => setFiltroModalidade(e.target.value)}
+            >
+              <option value="">Todas</option>
+              <option value="Presencial">Presencial</option>
+              <option value="Híbrido">Híbrido</option>
+              <option value="Remoto">Remoto</option>
+            </select>
+          </div>
+
+          <div className="col-md-2 d-grid">
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={limparFiltros}
+            >
+              Limpar Filtros
+            </button>
+          </div>
+        </div>
+      </div>
 
       {carregando ? (
         <p className="text-muted">Carregando vagas...</p>
+      ) : vagasFiltradas.length === 0 ? (
+        <div className="alert alert-warning text-center">
+          Nenhuma vaga encontrada para os filtros informados.{' '}
+          <button
+            type="button"
+            className="btn btn-link p-0 align-baseline"
+            onClick={limparFiltros}
+          >
+            Mostrar todas as vagas
+          </button>
+        </div>
       ) : (
         <div className="row g-4">
-          {vagas.map((vaga) => (
+          {vagasFiltradas.map((vaga) => (
             <div key={vaga.id} className="col-lg-6">
               <div className="card h-100 shadow-sm border-0">
                 <div className="card-body d-flex flex-column">
@@ -113,7 +252,7 @@ export default function Vagas() {
                     {vaga.empresa} • <strong className="text-success">{vaga.preco}</strong>
                   </h6>
 
-                  <ul className="list-group list-group-flush mb-3 flex-grow-1">
+                  <ul className="list-group list-group-flush mb-3 grow">
                     <li className="list-group-item ps-0">
                       <strong>📍 Local:</strong> {vaga.local}
                     </li>
