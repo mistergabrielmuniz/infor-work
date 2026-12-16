@@ -3,8 +3,34 @@ import { Link } from 'react-router-dom';
 import vagasData from '../vagas.json';
 import { supabase } from '../supabaseClient';
 
+const CIDADES_PRIORITARIAS = [
+  'nova olinda do maranhão',
+  'santa luzia do paruá',
+  'zé doca',
+  'centro do guilherme',
+  'araguanã',
+  'presidente médici',
+  'governador nunes freire',
+  'maranhãozinho'
+];
+
+function ordenarPorCidadePrioritaria(lista) {
+  return [...lista].sort((a, b) => {
+    const localA = (a.local || '').toLowerCase();
+    const localB = (b.local || '').toLowerCase();
+
+    const idxA = CIDADES_PRIORITARIAS.findIndex((c) => localA.includes(c));
+    const idxB = CIDADES_PRIORITARIAS.findIndex((c) => localB.includes(c));
+
+    const prioA = idxA === -1 ? 999 : idxA;
+    const prioB = idxB === -1 ? 999 : idxB;
+
+    return prioA - prioB;
+  });
+}
+
 function Home() {
-  const [vagas, setVagas] = useState(vagasData);
+  const [vagas, setVagas] = useState(() => ordenarPorCidadePrioritaria(vagasData));
   const [busca] = useState('');
   const [indexBanner, setIndexBanner] = useState(0);
 
@@ -24,7 +50,7 @@ function Home() {
           .order('id', { ascending: false });
 
         if (!error && data && data.length > 0) {
-          setVagas(data);
+          setVagas(ordenarPorCidadePrioritaria(data));
         }
       } catch (err) {
         console.error('Erro ao buscar vagas na Home:', err);

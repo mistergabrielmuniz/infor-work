@@ -3,9 +3,35 @@ import { useSearchParams } from 'react-router-dom';
 import vagasData from '../vagas.json';
 import { supabase } from '../supabaseClient';
 
+const CIDADES_PRIORITARIAS = [
+  'nova olinda do maranhão',
+  'santa luzia do paruá',
+  'zé doca',
+  'centro do guilherme',
+  'araguanã',
+  'presidente médici',
+  'governador nunes freire',
+  'maranhãozinho'
+];
+
+function ordenarPorCidadePrioritaria(lista) {
+  return [...lista].sort((a, b) => {
+    const localA = (a.local || '').toLowerCase();
+    const localB = (b.local || '').toLowerCase();
+
+    const idxA = CIDADES_PRIORITARIAS.findIndex((c) => localA.includes(c));
+    const idxB = CIDADES_PRIORITARIAS.findIndex((c) => localB.includes(c));
+
+    const prioA = idxA === -1 ? 999 : idxA;
+    const prioB = idxB === -1 ? 999 : idxB;
+
+    return prioA - prioB;
+  });
+}
+
 export default function Vagas() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [vagas, setVagas] = useState(vagasData);
+  const [vagas, setVagas] = useState(() => ordenarPorCidadePrioritaria(vagasData));
   const [carregando, setCarregando] = useState(true);
   const [vagaSelecionada, setVagaSelecionada] = useState(null);
   const [candidaturaEnviada, setCandidaturaEnviada] = useState(false);
@@ -33,7 +59,7 @@ export default function Vagas() {
     setBusca(q);
   }, [searchParams]);
 
-  // Busca vagas no Supabase (mais recentes primeiro)
+  // Busca vagas no Supabase (mais recentes primeiro) e ordena por prioridade regional
   useEffect(() => {
     async function carregarVagas() {
       try {
@@ -43,7 +69,7 @@ export default function Vagas() {
           .order('id', { ascending: false });
 
         if (!error && data && data.length > 0) {
-          setVagas(data);
+          setVagas(ordenarPorCidadePrioritaria(data));
         }
       } catch (err) {
         console.error('Erro ao buscar vagas no Supabase:', err);
@@ -190,7 +216,7 @@ export default function Vagas() {
             <input
               type="text"
               className="form-control"
-              placeholder="Ex: São Luís, Imperatriz..."
+              placeholder="Ex: Nova Olinda, Santa Luzia, Zé Doca..."
               value={filtroLocal}
               onChange={(e) => setFiltroLocal(e.target.value)}
             />

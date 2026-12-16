@@ -1,5 +1,197 @@
 [
   {
+    "id": 101,
+    "titulo": "Técnico em Informática e Redes",
+    "empresa": "InforTech Alto Turi",
+    "preco": "R$ 2.300,00",
+    "local": "Nova Olinda do Maranhão - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Manutenção de computadores, redes cabeadas/Wi-Fi e suporte",
+    "beneficios": "Vale-transporte + Auxílio alimentação",
+    "compatibilidade": "99% compatível",
+    "badgeColor": "bg-primary"
+  },
+  {
+    "id": 102,
+    "titulo": "Assistente Administrativo e Financeiro",
+    "empresa": "Distribuidora Nova Olinda",
+    "preco": "R$ 1.850,00",
+    "local": "Nova Olinda do Maranhão - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Ensino Médio completo, Excel e emissão de notas fiscais",
+    "beneficios": "Vale-alimentação + Cesta básica",
+    "compatibilidade": "96% compatível",
+    "badgeColor": "bg-success"
+  },
+  {
+    "id": 103,
+    "titulo": "Designer Gráfico e Comunicação Visual",
+    "empresa": "Gráfica & Comunicação Paruá",
+    "preco": "R$ 2.100,00",
+    "local": "Santa Luzia do Paruá - MA",
+    "modalidade": "Presencial",
+    "requisitos": "CorelDRAW/Illustrator, fechamento de arquivo e atendimento",
+    "beneficios": "Auxílio transporte + Premiação por meta",
+    "compatibilidade": "98% compatível",
+    "badgeColor": "bg-primary"
+  },
+  {
+    "id": 104,
+    "titulo": "Operador de Caixa e Atendimento",
+    "empresa": "Supermercado Paruá Center",
+    "preco": "R$ 1.580,00",
+    "local": "Santa Luzia do Paruá - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Ensino Médio completo, agilidade e simpatia",
+    "beneficios": "Vale-transporte + Cesta básica",
+    "compatibilidade": "94% compatível",
+    "badgeColor": "bg-success"
+  },
+  {
+    "id": 105,
+    "titulo": "Vendedor(a) Externo Comercial",
+    "empresa": "Atacadão Zé Doca",
+    "preco": "R$ 2.200,00 + Comissão",
+    "local": "Zé Doca - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Experiência com vendas externas e CNH A/B",
+    "beneficios": "Ajuda de custo + Comissões",
+    "compatibilidade": "95% compatível",
+    "badgeColor": "bg-success"
+  },
+  {
+    "id": 106,
+    "titulo": "Auxiliar de Farmácia",
+    "empresa": "Farmácia Popular Zé Doca",
+    "preco": "R$ 1.650,00",
+    "local": "Zé Doca - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Ensino Médio completo, atendimento ao balcão",
+    "beneficios": "Vale-transporte + Convênio farmácia",
+    "compatibilidade": "92% compatível",
+    "badgeColor": "bg-info text-dark"
+  },
+  {
+    "id": 107,
+    "titulo": "Auxiliar de Logística e Estoque",
+    "empresa": "Comercial Centro do Guilherme",
+    "preco": "R$ 1.620,00",
+    "local": "Centro do Guilherme - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Organização de estoque e conferência de mercadorias",
+    "beneficios": "Vale-alimentação + Transporte",
+    "compatibilidade": "93% compatível",
+    "badgeColor": "bg-success"
+  },
+  {
+    "id": 108,
+    "titulo": "Recepcionista Clínico",
+    "empresa": "Clínica Saúde do Guilherme",
+    "preco": "R$ 1.560,00",
+    "local": "Centro do Guilherme - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Informática básica e bom atendimento ao público",
+    "beneficios": "Vale-transporte + Plano odontológico",
+    "compatibilidade": "91% compatível",
+    "badgeColor": "bg-primary"
+  },
+  {
+    "id": 109,
+    "titulo": "Motorista Entregador (Categoria B/C)",
+    "empresa": "Transportadora Araguanã Express",
+    "preco": "R$ 2.350,00",
+    "local": "Araguanã - MA",
+    "modalidade": "Presencial",
+    "requisitos": "CNH B ou C definitiva e conhecimento da BR-316",
+    "beneficios": "Diárias + Vale-alimentação",
+    "compatibilidade": "95% compatível",
+    "badgeColor": "bg-primary"
+  },
+  {
+    "id": 110,
+    "titulo": "Atendente de Loja",
+    "empresa": "Magazine Araguanã",
+    "preco": "R$ 1.550,00",
+    "local": "Araguanã - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Ensino Médio completo e perfil comunicativo",
+    "beneficios": "Vale-transporte + Comissões",
+    "compatibilidade": "90% compatível",
+    "badgeColor": "bg-success"
+  },
+  {
+    "id": 111,
+    "titulo": "Auxiliar Administrativo de Obras",
+    "empresa": "Construtora Médici MA",
+    "preco": "R$ 1.900,00",
+    "local": "Presidente Médici - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Controle de planilhas, ponto e materiais",
+    "beneficios": "Vale-alimentação + Auxílio transporte",
+    "compatibilidade": "94% compatível",
+    "badgeColor": "bg-primary"
+  },
+  {
+    "id": 112,
+    "titulo": "Repositor(a) de Mercadorias",
+    "empresa": "Supermercado Presidente",
+    "preco": "R$ 1.530,00",
+    "local": "Presidente Médici - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Disponibilidade de horário e trabalho em equipe",
+    "beneficios": "Cesta básica + Vale-transporte",
+    "compatibilidade": "89% compatível",
+    "badgeColor": "bg-success"
+  },
+  {
+    "id": 113,
+    "titulo": "Consultor(a) de Vendas e Crédito",
+    "empresa": "Financeira Nunes Freire",
+    "preco": "R$ 1.800,00 + Bônus",
+    "local": "Governador Nunes Freire - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Ensino Médio completo e experiência comercial",
+    "beneficios": "Vale-alimentação + Premiação mensal",
+    "compatibilidade": "94% compatível",
+    "badgeColor": "bg-success"
+  },
+  {
+    "id": 114,
+    "titulo": "Técnico em Manutenção de Celulares e PCs",
+    "empresa": "Nunes Freire Tech",
+    "preco": "R$ 2.000,00",
+    "local": "Governador Nunes Freire - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Conhecimento em hardware, software e diagnóstico",
+    "beneficios": "Ajuda de custo + Bônus por serviço",
+    "compatibilidade": "96% compatível",
+    "badgeColor": "bg-primary"
+  },
+  {
+    "id": 115,
+    "titulo": "Auxiliar de Produção Agroindustrial",
+    "empresa": "Cooperativa Maranhãozinho",
+    "preco": "R$ 1.560,00",
+    "local": "Maranhãozinho - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Comprometimento e trabalho em equipe",
+    "beneficios": "Transporte da empresa + Refeitório",
+    "compatibilidade": "91% compatível",
+    "badgeColor": "bg-info text-dark"
+  },
+  {
+    "id": 116,
+    "titulo": "Operador(a) de Caixa",
+    "empresa": "Comercial Maranhãozinho",
+    "preco": "R$ 1.540,00",
+    "local": "Maranhãozinho - MA",
+    "modalidade": "Presencial",
+    "requisitos": "Ensino Médio completo e responsabilidade",
+    "beneficios": "Vale-transporte + Cesta básica",
+    "compatibilidade": "90% compatível",
+    "badgeColor": "bg-success"
+  },
+  {
     "id": 1,
     "titulo": "Assistente Administrativo",
     "empresa": "Distribuidora Vale do Pindaré",
@@ -36,18 +228,6 @@
     "badgeColor": "bg-success"
   },
   {
-    "id": 4,
-    "titulo": "Auxiliar de Contabilidade e Faturamento",
-    "empresa": "Escritório Contábil Pindaré",
-    "preco": "R$ 1.900,00",
-    "local": "Pindaré-Mirim - MA",
-    "modalidade": "Presencial",
-    "requisitos": "Noções de emissão de notas fiscais e planilhas",
-    "beneficios": "Vale-transporte + Vale-refeição",
-    "compatibilidade": "91% compatível",
-    "badgeColor": "bg-primary"
-  },
-  {
     "id": 5,
     "titulo": "Técnico em Informática e Redes",
     "empresa": "InforTech Soluções MA",
@@ -58,18 +238,6 @@
     "beneficios": "Vale-transporte + Auxílio alimentação",
     "compatibilidade": "98% compatível",
     "badgeColor": "bg-primary"
-  },
-  {
-    "id": 6,
-    "titulo": "Atendente de Loja e Estoque",
-    "empresa": "Casa do Construtor MA",
-    "preco": "R$ 1.620,00",
-    "local": "Santa Luzia - MA",
-    "modalidade": "Presencial",
-    "requisitos": "Ensino Médio completo, disposição e atendimento ao público",
-    "beneficios": "Vale-transporte + Premiação mensal",
-    "compatibilidade": "90% compatível",
-    "badgeColor": "bg-success"
   },
   {
     "id": 7,
@@ -84,18 +252,6 @@
     "badgeColor": "bg-success"
   },
   {
-    "id": 8,
-    "titulo": "Assistente de Recursos Humanos",
-    "empresa": "Grupo Agrovale MA",
-    "preco": "R$ 1.980,00",
-    "local": "Bom Jardim - MA",
-    "modalidade": "Presencial",
-    "requisitos": "Ensino Médio ou Superior em andamento, organização documental",
-    "beneficios": "Vale-alimentação + Convênio médico",
-    "compatibilidade": "92% compatível",
-    "badgeColor": "bg-info text-dark"
-  },
-  {
     "id": 9,
     "titulo": "Auxiliar de Logística e Estoque",
     "empresa": "Atacadão Regional MA",
@@ -106,18 +262,6 @@
     "beneficios": "Vale-transporte + Refeitório no local",
     "compatibilidade": "89% compatível",
     "badgeColor": "bg-info text-dark"
-  },
-  {
-    "id": 10,
-    "titulo": "Repositor(a) de Mercadorias",
-    "empresa": "Comercial Alto Alegre",
-    "preco": "R$ 1.540,00",
-    "local": "Alto Alegre do Pindaré - MA",
-    "modalidade": "Presencial",
-    "requisitos": "Ensino Médio completo, trabalho em equipe",
-    "beneficios": "Vale-transporte + Cesta básica",
-    "compatibilidade": "88% compatível",
-    "badgeColor": "bg-success"
   },
   {
     "id": 11,
@@ -132,18 +276,6 @@
     "badgeColor": "bg-success"
   },
   {
-    "id": 12,
-    "titulo": "Auxiliar de Serviços Gerais e Limpeza",
-    "empresa": "Colégio Horizonte Bela Vista",
-    "preco": "R$ 1.518,00",
-    "local": "Bela Vista do Maranhão - MA",
-    "modalidade": "Presencial",
-    "requisitos": "Zelo, pontualidade e comprometimento",
-    "beneficios": "Vale-transporte + Vale-alimentação",
-    "compatibilidade": "87% compatível",
-    "badgeColor": "bg-info text-dark"
-  },
-  {
     "id": 13,
     "titulo": "Motorista Entregador (Categoria B/C)",
     "empresa": "Transportadora Pindaré Express",
@@ -154,18 +286,6 @@
     "beneficios": "Diárias + Vale-alimentação",
     "compatibilidade": "94% compatível",
     "badgeColor": "bg-primary"
-  },
-  {
-    "id": 14,
-    "titulo": "Conferente de Carga e Descarga",
-    "empresa": "Logística Vale MA",
-    "preco": "R$ 1.680,00",
-    "local": "Igarapé do Meio - MA",
-    "modalidade": "Presencial",
-    "requisitos": "Atenção a detalhes, noções de inventário",
-    "beneficios": "Vale-transporte + Auxílio refeição",
-    "compatibilidade": "89% compatível",
-    "badgeColor": "bg-success"
   },
   {
     "id": 15,
@@ -180,18 +300,6 @@
     "badgeColor": "bg-success"
   },
   {
-    "id": 16,
-    "titulo": "Auxiliar Administrativo de Vendas",
-    "empresa": "Comércio Monção Forte",
-    "preco": "R$ 1.720,00",
-    "local": "Monção - MA",
-    "modalidade": "Presencial",
-    "requisitos": "Domínio básico de computador, atendimento e cadastro de pedidos",
-    "beneficios": "Vale-alimentação + Vale-transporte",
-    "compatibilidade": "90% compatível",
-    "badgeColor": "bg-primary"
-  },
-  {
     "id": 17,
     "titulo": "Auxiliar de Produção Agroindustrial",
     "empresa": "Cooperativa Agrícola do Vale",
@@ -204,18 +312,6 @@
     "badgeColor": "bg-info text-dark"
   },
   {
-    "id": 18,
-    "titulo": "Trabalhador Rural Polivalente",
-    "empresa": "Fazenda São José MA",
-    "preco": "R$ 1.690,00",
-    "local": "Pio XII - MA",
-    "modalidade": "Presencial",
-    "requisitos": "Experiência com manejo e manutenção básica",
-    "beneficios": "Moradia/Transporte + Cesta básica",
-    "compatibilidade": "89% compatível",
-    "badgeColor": "bg-success"
-  },
-  {
     "id": 19,
     "titulo": "Consultor(a) de Vendas Loja",
     "empresa": "Magazine Pindaré",
@@ -225,18 +321,6 @@
     "requisitos": "Ensino Médio completo, perfil comunicativo",
     "beneficios": "Vale-transporte + Premiação por metas",
     "compatibilidade": "90% compatível",
-    "badgeColor": "bg-success"
-  },
-  {
-    "id": 20,
-    "titulo": "Operador(a) de Caixa e Estoque",
-    "empresa": "Mercado Caru Mais",
-    "preco": "R$ 1.560,00",
-    "local": "São João do Caru - MA",
-    "modalidade": "Presencial",
-    "requisitos": "Ensino Médio completo, responsabilidade com numerário",
-    "beneficios": "Vale-alimentação + Folga escala",
-    "compatibilidade": "88% compatível",
     "badgeColor": "bg-success"
   },
   {
@@ -252,18 +336,6 @@
     "badgeColor": "bg-primary"
   },
   {
-    "id": 22,
-    "titulo": "Assistente de Compras e Suprimentos",
-    "empresa": "Engenharia & Obras Satubinha",
-    "preco": "R$ 2.050,00",
-    "local": "Satubinha - MA",
-    "modalidade": "Presencial",
-    "requisitos": "Negociação com fornecedores, organização de cotações",
-    "beneficios": "Vale-alimentação + Ajuda de custo",
-    "compatibilidade": "91% compatível",
-    "badgeColor": "bg-success"
-  },
-  {
     "id": 23,
     "titulo": "Operador de Máquinas Agrícolas",
     "empresa": "Fazenda Reunidas Vale Verde",
@@ -274,17 +346,5 @@
     "beneficios": "Alojamento/Transporte + Cesta básica",
     "compatibilidade": "95% compatível",
     "badgeColor": "bg-success"
-  },
-  {
-    "id": 24,
-    "titulo": "Auxiliar de Manutenção Predial",
-    "empresa": "Agropecuária Tufilândia",
-    "preco": "R$ 1.780,00",
-    "local": "Tufilândia - MA",
-    "modalidade": "Presencial",
-    "requisitos": "Noções de elétrica, hidráulica e reparos gerais",
-    "beneficios": "Vale-transporte + Vale-alimentação",
-    "compatibilidade": "90% compatível",
-    "badgeColor": "bg-info text-dark"
   }
 ]
