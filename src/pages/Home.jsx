@@ -1,19 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import vagasData from '../vagas.json';
+import { supabase } from '../supabaseClient';
 
 function Home() {
-  const [vagas] = useState(vagasData);
-  const [busca, setBusca] = useState('');
+  const [vagas, setVagas] = useState(vagasData);
+  const [busca] = useState('');
   const [indexBanner, setIndexBanner] = useState(0);
 
   const banners = [
     { src: '/img/banner1.jpg', alt: 'Infor Work - Conectando a Oportunidades' },
     { src: '/img/banner2.jpg', alt: 'Sua Jornada Profissional Começa Aqui' },
-    { src: '/img/banner3.png', alt: 'Recrutamento Joelson do Guilherme' },
     { src: '/img/banner4.jpg', alt: 'Sua Próxima Oportunidade Começa Aqui' },
-    { src: '/img/banner5.jpg', alt: 'Joelson do Ouro Recruta Vaqueiros e Caseiros' },
   ];
+
+  // Carrega as vagas do Supabase (com fallback para vagas.json)
+  useEffect(() => {
+    async function carregarVagasHome() {
+      try {
+        const { data, error } = await supabase
+          .from('vagas')
+          .select('*')
+          .order('id', { ascending: false });
+
+        if (!error && data && data.length > 0) {
+          setVagas(data);
+        }
+      } catch (err) {
+        console.error('Erro ao buscar vagas na Home:', err);
+      }
+    }
+
+    carregarVagasHome();
+  }, []);
 
   // Alterna o banner automaticamente a cada 5 segundos
   useEffect(() => {
@@ -25,8 +44,8 @@ function Home() {
   }, [banners.length]);
 
   const vagasFiltradas = vagas.filter((vaga) =>
-    vaga.titulo.toLowerCase().includes(busca.toLowerCase()) ||
-    vaga.empresa.toLowerCase().includes(busca.toLowerCase())
+    (vaga.titulo || '').toLowerCase().includes(busca.toLowerCase()) ||
+    (vaga.empresa || '').toLowerCase().includes(busca.toLowerCase())
   );
 
   return (
@@ -86,14 +105,17 @@ function Home() {
           {vagasFiltradas.map((vaga) => (
             <div key={vaga.id} className="col-md-4">
               <div className="card vaga-card h-100">
-                <div className="card-body">
-                  <span className={`badge ${vaga.badgeColor}`}>
-                    {vaga.compatibilidade}
-                  </span>
+                <div className="card-body d-flex flex-column">
+                  <div>
+                    <span className={`badge ${vaga.badgeColor || vaga.badge_color || 'bg-success'}`}>
+                      {vaga.compatibilidade}
+                    </span>
+                  </div>
                   <h5 className="mt-3">{vaga.titulo}</h5>
                   <p className="mb-1">{vaga.empresa}</p>
+                  <p className="text-muted small mb-2">📍 {vaga.local}</p>
                   <p><strong>{vaga.preco}</strong></p>
-                  <Link className="btn btn-primary w-100" to="/vagas">
+                  <Link className="btn btn-primary w-100 mt-auto" to="/vagas">
                     Ver vaga
                   </Link>
                 </div>
