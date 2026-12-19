@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
+import { useAuth } from '../context/AuthContext';
 
 export default function Empresa() {
   const navigate = useNavigate();
+  const { empresa: empresaLogada, autenticarEmpresa } = useAuth();
   const [modoLogin, setModoLogin] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [mensagem, setMensagem] = useState({ tipo: '', texto: '' });
@@ -25,6 +27,13 @@ export default function Empresa() {
     email: '',
     senha: ''
   });
+
+  // Se a empresa já estiver conectada, redireciona para Meu Perfil (/perfil-empresa)
+  useEffect(() => {
+    if (empresaLogada) {
+      navigate('/perfil-empresa', { replace: true });
+    }
+  }, [empresaLogada, navigate]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -58,7 +67,7 @@ export default function Empresa() {
       return;
     }
 
-    localStorage.setItem('empresaLogada', JSON.stringify(data));
+    autenticarEmpresa(data);
     setMensagem({ tipo: 'success', texto: 'Empresa cadastrada com sucesso! Redirecionando para o perfil...' });
 
     setTimeout(() => {
@@ -88,7 +97,7 @@ export default function Empresa() {
       return;
     }
 
-    localStorage.setItem('empresaLogada', JSON.stringify(data));
+    autenticarEmpresa(data);
     navigate('/perfil-empresa');
   };
 
@@ -219,7 +228,7 @@ export default function Empresa() {
                 type="text"
                 name="cidade"
                 className="form-control"
-                placeholder="Ex: São Luís - MA"
+                placeholder="Ex: Nova Olinda do Maranhão - MA"
                 value={formData.cidade}
                 onChange={handleChange}
               />

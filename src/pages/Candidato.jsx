@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
+import { useAuth } from '../context/AuthContext';
 
 export default function Candidato() {
+  const { candidato: candidatoLogado, autenticarCandidato, sairCandidato } = useAuth();
+
   // 'login', 'register' ou 'forgot'
   const [screen, setScreen] = useState('login');
 
-  // Usuário logado e dados do painel
-  const [candidatoLogado, setCandidatoLogado] = useState(null);
+  // Dados do painel
   const [ofertasRecebidas, setOfertasRecebidas] = useState([]);
   const [minhasCandidaturas, setMinhasCandidaturas] = useState([]);
   const [carregandoPainel, setCarregandoPainel] = useState(false);
@@ -87,17 +89,13 @@ export default function Candidato() {
   }
 
   useEffect(() => {
-    const salvo = localStorage.getItem('candidatoLogado');
-    if (salvo) {
-      try {
-        const parsed = JSON.parse(salvo);
-        setCandidatoLogado(parsed);
-        carregarDadosCandidato(parsed);
-      } catch {
-        setCandidatoLogado(null);
-      }
+    if (candidatoLogado) {
+      carregarDadosCandidato(candidatoLogado);
+    } else {
+      setOfertasRecebidas([]);
+      setMinhasCandidaturas([]);
     }
-  }, []);
+  }, [candidatoLogado]);
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
@@ -117,8 +115,7 @@ export default function Candidato() {
       return;
     }
 
-    localStorage.setItem('candidatoLogado', JSON.stringify(data));
-    setCandidatoLogado(data);
+    autenticarCandidato(data);
     carregarDadosCandidato(data);
   };
 
@@ -162,8 +159,7 @@ export default function Candidato() {
     }
 
     alert('Conta criada com sucesso no banco de dados!');
-    localStorage.setItem('candidatoLogado', JSON.stringify(data));
-    setCandidatoLogado(data);
+    autenticarCandidato(data);
     carregarDadosCandidato(data);
   };
 
@@ -189,8 +185,7 @@ export default function Candidato() {
       return;
     }
 
-    localStorage.setItem('candidatoLogado', JSON.stringify(data));
-    setCandidatoLogado(data);
+    autenticarCandidato(data);
     setAvisoPerfil('Perfil atualizado com sucesso!');
   };
 
@@ -205,9 +200,8 @@ export default function Candidato() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('candidatoLogado');
-    setCandidatoLogado(null);
+  const handleLogout = async () => {
+    await sairCandidato();
     setOfertasRecebidas([]);
     setMinhasCandidaturas([]);
     setScreen('login');
@@ -349,7 +343,7 @@ export default function Candidato() {
                   <input
                     type="text"
                     className="form-control"
-                    placeholder="Ex: São Luís - MA"
+                    placeholder="Ex: Nova Olinda do Maranhão - MA"
                     value={perfilForm.cidade}
                     onChange={(e) =>
                       setPerfilForm({ ...perfilForm, cidade: e.target.value })
@@ -436,14 +430,13 @@ export default function Candidato() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center bg-slate-50 p-5 font-sans">
       <div className="w-full max-w-500px bg-white rounded-2xl shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1),0_8px_10px_-6px_rgba(0,0,0,0.1)] p-8 border border-slate-200">
-        
         {/* TELA DE RECUPERAÇÃO DE SENHA */}
         {screen === 'forgot' && (
           <div>
             <h1 className="text-2xl font-light text-slate-700 mb-4">
               Recuperação de senha e usuário
             </h1>
-            
+
             <p className="text-xs text-slate-600 mb-6 leading-relaxed">
               Informe os dados abaixo e receba em seu <strong>e-mail cadastrado</strong> instruções para recuperar seu acesso.
             </p>
@@ -468,9 +461,9 @@ export default function Candidato() {
               </div>
 
               <div className="text-center pl-24">
-                <button 
-                  type="button" 
-                  onClick={() => alert('Opção de estrangeiro selecionada.')} 
+                <button
+                  type="button"
+                  onClick={() => alert('Opção de estrangeiro selecionada.')}
                   className="text-[11px] text-blue-600 font-semibold hover:underline bg-transparent border-none p-0 cursor-pointer"
                 >
                   SOU ESTRANGEIRO
@@ -679,7 +672,7 @@ export default function Candidato() {
                     Esqueceu a senha?
                   </button>
                 </div>
-                
+
                 <div className="relative flex items-center">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -723,7 +716,6 @@ export default function Candidato() {
             </form>
           </div>
         )}
-
       </div>
     </div>
   );

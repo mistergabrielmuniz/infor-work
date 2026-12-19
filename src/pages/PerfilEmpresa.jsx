@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
+import { useAuth } from '../context/AuthContext';
 
 export default function PerfilEmpresa() {
-  const [empresa, setEmpresa] = useState(null);
+  const navigate = useNavigate();
+  const { empresa, sairEmpresa } = useAuth();
+
   const [minhasVagas, setMinhasVagas] = useState([]);
   const [candidaturas, setCandidaturas] = useState([]);
   const [candidatosCadastrados, setCandidatosCadastrados] = useState([]);
@@ -33,17 +36,6 @@ export default function PerfilEmpresa() {
   });
 
   const [aviso, setAviso] = useState({ tipo: '', texto: '' });
-
-  useEffect(() => {
-    const salva = localStorage.getItem('empresaLogada');
-    if (salva) {
-      try {
-        setEmpresa(JSON.parse(salva));
-      } catch {
-        setEmpresa(null);
-      }
-    }
-  }, []);
 
   async function carregarDadosEmpresa(empresaAtual) {
     setCarregando(true);
@@ -172,6 +164,11 @@ export default function PerfilEmpresa() {
     setOfertaForm({ titulo_oferta: '', salario_proposto: '', mensagem: '' });
   };
 
+  const handleSairEmpresa = async () => {
+    await sairEmpresa();
+    navigate('/empresa');
+  };
+
   const mapaVagas = Object.fromEntries(minhasVagas.map((v) => [Number(v.id), v.titulo]));
 
   return (
@@ -188,11 +185,19 @@ export default function PerfilEmpresa() {
           </p>
         </div>
 
-        <div className="d-flex gap-2">
-          {!empresa && (
+        <div className="d-flex gap-2 flex-wrap">
+          {!empresa ? (
             <Link to="/empresa" className="btn btn-outline-primary">
               Cadastrar / Entrar como Empresa
             </Link>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-outline-danger"
+              onClick={handleSairEmpresa}
+            >
+              Sair
+            </button>
           )}
           <button
             type="button"
@@ -245,7 +250,7 @@ export default function PerfilEmpresa() {
                 type="text"
                 name="local"
                 className="form-control"
-                placeholder="Ex: São Luís - MA"
+                placeholder="Ex: Nova Olinda do Maranhão - MA"
                 value={novaVaga.local}
                 onChange={handleVagaChange}
                 required
